@@ -4,27 +4,41 @@
     <meta charset="UTF-8">
     <title>English Grammar Game - Full Game</title>
     <style>
-        /* Радужная стрелочка для всей страницы */
+        /* Веселый радужный курсор (всего градиент из 5 цветов) */
         * {
             cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%23ff3838"/><stop offset="25%" stop-color="%23fff200"/><stop offset="50%" stop-color="%2332ff7e"/><stop offset="75%" stop-color="%2318dcff"/><stop offset="100%" stop-color="%23c56cf0"/></linearGradient></defs><polygon points="2,2 2,22 8,16 12,25 16,23 12,14 20,14" fill="url(%23rb)" stroke="white" stroke-width="1.5"/></svg>'), auto !important;
         }
 
-        /* При наведении делаем стрелочку чуть больше (эффект клика) */
-        button, label, #hidden-answer {
+        /* Более яркий курсор для кнопок */
+        button, label, #hidden-answer-box {
             cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 28 28"><defs><linearGradient id="rb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%23ff3838"/><stop offset="25%" stop-color="%23fff200"/><stop offset="50%" stop-color="%2332ff7e"/><stop offset="75%" stop-color="%2318dcff"/><stop offset="100%" stop-color="%23c56cf0"/></linearGradient></defs><polygon points="2,2 2,22 8,16 12,25 16,23 12,14 20,14" fill="url(%23rb2)" stroke="white" stroke-width="2"/></svg>'), pointer !important;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1a1a2e;
-            color: #fff;
+            background-color: #f7f9fc; /* Приятный светлый фон, как в приложениях */
             margin: 0;
             padding: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            /* Плавный переход для смены фона */
-            transition: background-image 0.5s ease-in-out;
+        }
+
+        /* Заголовок LEVEL UP */
+        .page-title {
+            font-size: 40px;
+            font-weight: bold;
+            color: #ff3838;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
         }
 
         /* Панель загрузки фона и экспорта */
@@ -38,12 +52,12 @@
         }
         
         .action-btn {
-            background-color: #c56cf0;
+            background-color: #ff9f1a; /* Веселый оранжевый */
             color: white;
             padding: 10px 20px;
-            border-radius: 10px;
+            border-radius: 12px;
             font-weight: bold;
-            box-shadow: 0 5px 0 #9b59b6;
+            box-shadow: 0 5px 0 #e67e22;
             transition: all 0.1s;
             display: inline-block;
             text-align: center;
@@ -52,23 +66,16 @@
         }
         
         .action-btn:hover {
-            transform: translateY(2px);
-            box-shadow: 0 3px 0 #9b59b6;
+            transform: translateY(2px) rotate(1deg); /* Поворот и нажим */
+            box-shadow: 0 3px 0 #e67e22;
         }
         
         .action-btn:active {
-            transform: translateY(5px);
-            box-shadow: 0 0 0 #9b59b6;
+            transform: translateY(5px) rotate(1deg);
+            box-shadow: 0 0 0 #e67e22;
         }
 
-        .export-btn {
-            background-color: #ff9f1a;
-            box-shadow: 0 5px 0 #e67e22;
-        }
-        .export-btn:hover { box-shadow: 0 3px 0 #e67e22; }
-        .export-btn:active { box-shadow: 0 0 0 #e67e22; }
-
-        /* Навигация по уровням */
+        /* Навигация по уровням (Цветные вкладки) */
         .level-nav {
             display: flex;
             gap: 10px;
@@ -80,80 +87,88 @@
         }
         
         .level-nav-btn {
-            background-color: #2d98da;
+            background-color: #2d98da; /* Синий */
             color: #fff;
             border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
+            padding: 12px 20px;
+            border-radius: 15px; /* Больше закругление */
             font-weight: bold;
-            box-shadow: 0 5px 0 #2475a8;
-            transition: all 0.1s;
+            box-shadow: 0 6px 0 #2475a8;
+            transition: all 0.1s ease-out;
+            font-size: 16px;
         }
         
+        /* Цвета для разных уровней, как в image_5.png */
+        .level-nav-btn:nth-child(1) { background-color: #fc5c65; box-shadow: 0 6px 0 #eb3b5a; } /* Оранжево-красный */
+        .level-nav-btn:nth-child(2) { background-color: #c56cf0; box-shadow: 0 6px 0 #9b59b6; } /* Фиолетовый */
+        .level-nav-btn:nth-child(3) { background-color: #18dcff; box-shadow: 0 6px 0 #0097e6; } /* Голубой */
+        .level-nav-btn:nth-child(4) { background-color: #26de81; box-shadow: 0 6px 0 #20bf6b; } /* Зеленый */
+        .level-nav-btn:nth-child(5) { background-color: #fed330; box-shadow: 0 6px 0 #d1ab1d; color: #333; } /* Желтый */
+        .level-nav-btn:nth-child(6) { background-color: #ff9f1a; box-shadow: 0 6px 0 #e67e22; } /* Оранжевый */
+
         .level-nav-btn.active {
-            background-color: #fed330;
-            color: #333;
-            box-shadow: 0 5px 0 #d1ab1d;
+            background-color: #fff !important; /* Белый фон для активного */
+            color: #333 !important;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.1);
         }
         
         .level-nav-btn:hover {
-            transform: translateY(2px);
-            box-shadow: 0 3px 0 #2475a8;
+            transform: translateY(2px) scale(1.05) rotate(2deg); /* Поворот «бочком» и увеличение */
         }
 
         .level-nav-btn:active {
-            transform: translateY(5px);
-            box-shadow: 0 0 0 #2475a8;
+            transform: translateY(6px) rotate(2deg);
+            box-shadow: 0 0 0 rgba(0,0,0,0.1);
         }
 
-        /* Игровая зона с радужной переливающейся рамкой */
+        /* Игровая зона с большими закруглениями и радужной рамкой */
         .game-container {
-            background-color: #0f3460;
-            padding: 30px;
-            border-radius: 20px;
+            background-color: #fff; /* Чистая белая карточка */
+            padding: 40px;
+            border-radius: 25px; /* Большой радиус */
             width: 100%;
             max-width: 600px;
             text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); /* Легкая тень карточки */
+            position: relative; /* Для переливающейся рамки */
             border: 4px solid #fff;
             animation: rainbowBorder 4s linear infinite;
-            /* Чтобы фон не сливался с игрой, добавим немного полупрозрачности */
-            background-color: rgba(15, 52, 96, 0.9);
         }
 
         @keyframes rainbowBorder {
-            0% { border-color: #ff3838; box-shadow: 0 0 15px #ff3838; }
-            17% { border-color: #ffb8b8; box-shadow: 0 0 15px #ff9f1a; }
-            33% { border-color: #fff200; box-shadow: 0 0 15px #fff200; }
-            50% { border-color: #32ff7e; box-shadow: 0 0 15px #32ff7e; }
-            67% { border-color: #18dcff; box-shadow: 0 0 15px #18dcff; }
-            83% { border-color: #c56cf0; box-shadow: 0 0 15px #c56cf0; }
-            100% { border-color: #ff3838; box-shadow: 0 0 15px #ff3838; }
+            0% { border-color: #ff3838; }
+            20% { border-color: #ff9f1a; }
+            40% { border-color: #fff200; }
+            60% { border-color: #32ff7e; }
+            80% { border-color: #18dcff; }
+            100% { border-color: #ff3838; }
         }
 
-        .level-title { font-size: 20px; color: #fed330; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; text-shadow: 1px 1px 2px #000; }
-        .question-text { font-size: 22px; margin-bottom: 5px; font-weight: bold; }
-        .translation { font-size: 16px; color: #7efff5; margin-bottom: 25px; font-style: italic; }
+        .level-title { font-size: 22px; color: #fc5c65; margin-bottom: 20px; font-weight: bold; text-transform: uppercase; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+        .question-text { font-size: 24px; margin-bottom: 10px; font-weight: bold; color: #333; }
+        .translation { font-size: 18px; color: #0097e6; margin-bottom: 30px; font-style: italic; }
 
         /* Игривые 3D кнопки для ответов */
         .btn {
-            background-color: #fc5c65; 
+            background-color: #c56cf0; /* Веселый фиолетовый */
             color: white;
             border: none;
-            padding: 12px 25px;
+            padding: 15px 30px;
             margin: 10px;
-            font-size: 18px;
-            border-radius: 12px;
-            box-shadow: 0 6px 0 #eb3b5a;
-            transition: all 0.1s;
+            font-size: 20px;
+            border-radius: 15px; /* Большое закругление */
+            box-shadow: 0 8px 0 #9b59b6; /* Более глубокая тень для 3D */
+            transition: all 0.1s ease-out;
+            font-family: inherit;
         }
-        .btn:hover { background-color: #fd9644; box-shadow: 0 4px 0 #fa8231; transform: translateY(2px); }
-        .btn:active { transform: translateY(6px); box-shadow: 0 0 0 #fa8231; }
+        .btn:hover { background-color: #ff3838; box-shadow: 0 6px 0 #b33939; transform: translateY(2px) scale(1.02) rotate(-1deg); }
+        .btn:active { transform: translateY(8px) rotate(-1deg); box-shadow: 0 0 0 #b33939; }
 
         /* Стили для 5 уровня (сборка предложений) */
         .build-area {
             min-height: 50px;
-            background-color: #16213e;
-            border-radius: 12px;
+            background-color: #f7f9fc;
+            border-radius: 15px;
             padding: 15px;
             margin-bottom: 20px;
             display: flex;
@@ -161,53 +176,57 @@
             gap: 10px;
             justify-content: center;
             align-items: center;
+            border: 2px dashed #0097e6;
         }
         .word-btn {
-            background-color: #26de81;
-            color: #111;
+            background-color: #26de81; /* Зеленый */
+            color: white;
             border: none;
-            padding: 10px 15px;
+            padding: 10px 18px;
             font-size: 16px;
             font-weight: bold;
-            border-radius: 8px;
-            box-shadow: 0 4px 0 #20bf6b;
+            border-radius: 10px;
+            box-shadow: 0 5px 0 #20bf6b;
             transition: all 0.1s;
         }
-        .word-btn:hover { transform: translateY(2px); box-shadow: 0 2px 0 #20bf6b; }
-        .word-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #20bf6b; }
+        .word-btn:hover { transform: translateY(1px); box-shadow: 0 4px 0 #20bf6b; }
+        .word-btn:active { transform: translateY(5px); box-shadow: 0 0 0 #20bf6b; }
         .word-btn.hidden { visibility: hidden; }
 
         /* Стили для 6 уровня (Скрытый ответ) */
         .hidden-answer-box {
-            background-color: #16213e;
-            padding: 25px;
-            border-radius: 15px;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 20px;
             margin: 20px auto;
-            border: 3px dashed #7efff5;
-            transition: all 0.3s ease;
-            font-size: 24px;
+            border: 4px dashed #fed330; /* Желтая пунктирная рамка */
+            transition: all 0.2s ease-out;
+            font-size: 26px;
             font-weight: bold;
-            color: #32ff7e;
+            color: #26de81; /* Зеленый для правильного */
             user-select: none;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.05); /* Легкая внутренняя тень */
         }
-        .hidden-answer-box:hover { background-color: #1a294c; transform: scale(1.02); }
-        .blur-text { filter: blur(8px); transition: filter 0.3s ease; }
-        .reveal-hint { font-size: 16px; margin-top: 15px; color: #fed330; font-weight: normal; }
+        .hidden-answer-box:hover { transform: scale(1.03) rotate(1deg); }
+        .blur-text { filter: blur(10px); transition: filter 0.3s ease-out; color: transparent; } /* Больше размытие и прозрачность */
+        .reveal-hint { font-size: 16px; margin-top: 20px; color: #ff9f1a; font-weight: normal; }
 
-        #feedback { margin-top: 20px; font-size: 22px; font-weight: bold; height: 30px; text-shadow: 1px 1px 2px #000; }
-        .correct { color: #32ff7e; animation: pop 0.3s ease-out; }
-        .wrong { color: #ff3838; animation: shake 0.3s ease-out; }
+        #feedback { margin-top: 20px; font-size: 24px; font-weight: bold; height: 35px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+        .correct { color: #26de81; animation: pop 0.4s ease-out; }
+        .wrong { color: #ff3838; animation: shake 0.4s ease-out; }
 
-        @keyframes pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        @keyframes pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 60% { transform: translateX(8px); } }
     </style>
 </head>
 <body>
 
+    <div class="page-title">LEVEL UP</div>
+
     <div class="top-panel">
         <label for="bgUploader" class="action-btn">🖼️ Загрузить фон</label>
         <input type="file" id="bgUploader" accept="image/*" style="display: none;">
-        <button id="exportGenially" class="action-btn export-btn">📋 Код для Genially</button>
+        <button id="exportGenially" class="action-btn">📋 Код для Genially</button>
     </div>
 
     <div class="level-nav" id="level-nav">
@@ -241,12 +260,12 @@
             const htmlContent = document.documentElement.outerHTML;
             // Экранируем символы, чтобы код не сломался внутри атрибута srcdoc
             const escapedHtml = htmlContent.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            // Формируем готовый тег iframe
-            const iframeCode = `<iframe srcdoc="${escapedHtml}" width="100%" height="700px" style="border:none; border-radius:20px;" allowfullscreen></iframe>`;
+            // Формируем готовый тег iframe с большими закруглениями
+            const iframeCode = `<iframe srcdoc="${escapedHtml}" width="100%" height="700px" style="border:none; border-radius:25px;" allowfullscreen></iframe>`;
             
             // Копируем в буфер обмена
             navigator.clipboard.writeText(iframeCode).then(() => {
-                alert('✨ Готово! Код iframe скопирован.\n\nЗайди в Genially -> Insert -> Other -> HTML / iframe и нажми Вставить (Ctrl+V).');
+                alert('✨ Готово! Код iframe скопирован.\n\nЗайди в Genially -> Insert -> Other -> external content и нажми Вставить (Ctrl+V).');
             }).catch(err => {
                 // Запасной вариант, если браузер блокирует автоматическое копирование
                 prompt('Твой браузер заблокировал копирование. Скопируй этот код вручную:', iframeCode);
@@ -263,7 +282,7 @@
                 { q: "They decide ___ the red bus.", options: ["to get on", "getting on"], correct: 0, trans: "Они решают сесть в красный автобус." }
             ]},
             // УРОВЕНЬ 2: После прилагательных и для цели (чтобы)
-            { level: 2, title: "Level 2: Adjectives & Purpose", type: "choice", questions: [
+            { level: 2, title: "Level  Adjectives & Purpose", type: "choice", questions: [
                 { q: "It is easy ___ the car.", options: ["to get in", "getting in"], correct: 0, trans: "Садиться в машину легко." },
                 { q: "I sit down ___ a good book.", options: ["to read", "reading"], correct: 0, trans: "Я сажусь, чтобы почитать хорошую книгу." },
                 { q: "I run ___ the bus.", options: ["to get on", "getting on"], correct: 0, trans: "Я бегу, чтобы сесть в автобус." },
@@ -332,7 +351,7 @@
             
             if (currentQuestionIndex >= gameData[currentLevelIndex].questions.length) {
                 document.getElementById('level-indicator').innerText = "LEVEL CLEARED! 🏆";
-                contentDiv.innerHTML = "<h2 style='color: #32ff7e;'>Уровень пройден! Жми на следующий уровень в меню! 🚀</h2>";
+                contentDiv.innerHTML = "<h2 style='color: #26de81;'>Уровень пройден! Жми на следующий уровень в меню сверху! 🚀</h2>";
                 document.getElementById('feedback').innerText = "";
                 return;
             }
@@ -357,16 +376,16 @@
                 renderBuildArea(currentQ);
             } else if (currentLevel.type === "flashcard") {
                 contentDiv.innerHTML = `
-                    <div class="translation" style="font-size: 24px; color: #fff;">Скажи вслух по-английски:</div>
-                    <div class="question-text" style="color: #fed330;">"${currentQ.trans}"</div>
+                    <div class="translation" style="font-size: 20px; color: #333; margin-bottom: 10px;">Скажи вслух по-английски:</div>
+                    <div class="question-text" style="color: #ff3838; font-size: 28px;">"${currentQ.trans}"</div>
                     
-                    <div id="hidden-answer" class="hidden-answer-box" onclick="revealAnswer()">
+                    <div id="hidden-answer-box" class="hidden-answer-box" onclick="revealAnswer()">
                         <div id="hidden-text" class="blur-text">${currentQ.correctSentence}</div>
                         <div id="reveal-hint" class="reveal-hint">Кликни сюда, чтобы проверить себя 👀</div>
                     </div>
                     
                     <div id="flashcard-controls" style="display: none; margin-top: 15px;">
-                        <button class="btn" style="background-color: #32ff7e; color: #111; box-shadow: 0 6px 0 #20bf6b;" onclick="nextFlashcard()">Дальше ➡️</button>
+                        <button class="btn" style="background-color: #26de81; box-shadow: 0 8px 0 #20bf6b;" onclick="nextFlashcard()">Дальше ➡️</button>
                     </div>
                 `;
             }
@@ -405,14 +424,14 @@
             
             let html = `
                 <div class="question-text">Собери предложение:</div>
-                <div class="translation">"${currentQ.trans}"</div>
+                <div class="translation">${currentQ.trans}</div>
                 <div class="build-area" id="build-box">
                     ${builtSentence.map((word, index) => `<button class="word-btn" onclick="removeWord(${index})">${word}</button>`).join('')}
                 </div>
-                <div class="build-area" id="bank-box" style="background: transparent; box-shadow: none;">
+                <div class="build-area" id="bank-box" style="background: transparent; box-shadow: none; border: none;">
                     ${availableWords.map((word, index) => `<button class="word-btn ${builtSentence.includes(word) ? 'hidden' : ''}" onclick="addWord('${word}')">${word}</button>`).join('')}
                 </div>
-                <button class="btn" style="background-color: #f368e0; box-shadow: 0 6px 0 #b33939;" onclick="checkBuild()">Check Answer</button>
+                <button class="btn" style="background-color: #fed330; color: #333; box-shadow: 0 8px 0 #d1ab1d;" onclick="checkBuild()">Check Answer</button>
             `;
             contentDiv.innerHTML = html;
         }
