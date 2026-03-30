@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>English Grammar Game - Full Game</title>
+    <style>
+        /* Радужная стрелочка для всей страницы */
+        * {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%23ff3838"/><stop offset="25%" stop-color="%23fff200"/><stop offset="50%" stop-color="%2332ff7e"/><stop offset="75%" stop-color="%2318dcff"/><stop offset="100%" stop-color="%23c56cf0"/></linearGradient></defs><polygon points="2,2 2,22 8,16 12,25 16,23 12,14 20,14" fill="url(%23rb)" stroke="white" stroke-width="1.5"/></svg>'), auto !important;
+        }
+
+        /* При наведении делаем стрелочку чуть больше (эффект клика) */
+        button, label, #hidden-answer {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 28 28"><defs><linearGradient id="rb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%23ff3838"/><stop offset="25%" stop-color="%23fff200"/><stop offset="50%" stop-color="%2332ff7e"/><stop offset="75%" stop-color="%2318dcff"/><stop offset="100%" stop-color="%23c56cf0"/></linearGradient></defs><polygon points="2,2 2,22 8,16 12,25 16,23 12,14 20,14" fill="url(%23rb2)" stroke="white" stroke-width="2"/></svg>'), pointer !important;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a2e;
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Плавный переход для смены фона */
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        /* Панель загрузки фона и экспорта */
+        .top-panel {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            width: 100%;
+        }
+        
+        .action-btn {
+            background-color: #c56cf0;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #9b59b6;
+            transition: all 0.1s;
+            display: inline-block;
+            text-align: center;
+            border: none;
+            font-size: 16px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #9b59b6;
+        }
+        
+        .action-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #9b59b6;
+        }
+
+        .export-btn {
+            background-color: #ff9f1a;
+            box-shadow: 0 5px 0 #e67e22;
+        }
+        .export-btn:hover { box-shadow: 0 3px 0 #e67e22; }
+        .export-btn:active { box-shadow: 0 0 0 #e67e22; }
+
+        /* Навигация по уровням */
+        .level-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .level-nav-btn {
+            background-color: #2d98da;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #2475a8;
+            transition: all 0.1s;
+        }
+        
+        .level-nav-btn.active {
+            background-color: #fed330;
+            color: #333;
+            box-shadow: 0 5px 0 #d1ab1d;
+        }
+        
+        .level-nav-btn:hover {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #2475a8;
+        }
+
+        .level-nav-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #2475a8;
+        }
+
+        /* Игровая зона с радужной переливающейся рамкой */
+        .game-container {
+            background-color: #0f3460;
+            padding: 30px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            border: 4px solid #fff;
+            animation: rainbowBorder 4s linear infinite;
+            /* Чтобы фон не сливался с игрой, добавим немного полупрозрачности */
+            background-color: rgba(15, 52, 96, 0.9);
+        }
+
+        @keyframes rainbowBorder {
+            0% { border-color: #ff3838; box-shadow: 0 0 15px #ff3838; }
+            17% { border-color: #ffb8b8; box-shadow: 0 0 15px #ff9f1a; }
+            33% { border-color: #fff200; box-shadow: 0 0 15px #fff200; }
+            50% { border-color: #32ff7e; box-shadow: 0 0 15px #32ff7e; }
+            67% { border-color: #18dcff; box-shadow: 0 0 15px #18dcff; }
+            83% { border-color: #c56cf0; box-shadow: 0 0 15px #c56cf0; }
+            100% { border-color: #ff3838; box-shadow: 0 0 15px #ff3838; }
+        }
+
+        .level-title { font-size: 20px; color: #fed330; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; text-shadow: 1px 1px 2px #000; }
+        .question-text { font-size: 22px; margin-bottom: 5px; font-weight: bold; }
+        .translation { font-size: 16px; color: #7efff5; margin-bottom: 25px; font-style: italic; }
+
+        /* Игривые 3D кнопки для ответов */
+        .btn {
+            background-color: #fc5c65; 
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 10px;
+            font-size: 18px;
+            border-radius: 12px;
+            box-shadow: 0 6px 0 #eb3b5a;
+            transition: all 0.1s;
+        }
+        .btn:hover { background-color: #fd9644; box-shadow: 0 4px 0 #fa8231; transform: translateY(2px); }
+        .btn:active { transform: translateY(6px); box-shadow: 0 0 0 #fa8231; }
+
+        /* Стили для 5 уровня (сборка предложений) */
+        .build-area {
+            min-height: 50px;
+            background-color: #16213e;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+        .word-btn {
+            background-color: #26de81;
+            color: #111;
+            border: none;
+            padding: 10px 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            box-shadow: 0 4px 0 #20bf6b;
+            transition: all 0.1s;
+        }
+        .word-btn:hover { transform: translateY(2px); box-shadow: 0 2px 0 #20bf6b; }
+        .word-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #20bf6b; }
+        .word-btn.hidden { visibility: hidden; }
+
+        /* Стили для 6 уровня (Скрытый ответ) */
+        .hidden-answer-box {
+            background-color: #16213e;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px auto;
+            border: 3px dashed #7efff5;
+            transition: all 0.3s ease;
+            font-size: 24px;
+            font-weight: bold;
+            color: #32ff7e;
+            user-select: none;
+        }
+        .hidden-answer-box:hover { background-color: #1a294c; transform: scale(1.02); }
+        .blur-text { filter: blur(8px); transition: filter 0.3s ease; }
+        .reveal-hint { font-size: 16px; margin-top: 15px; color: #fed330; font-weight: normal; }
+
+        #feedback { margin-top: 20px; font-size: 22px; font-weight: bold; height: 30px; text-shadow: 1px 1px 2px #000; }
+        .correct { color: #32ff7e; animation: pop 0.3s ease-out; }
+        .wrong { color: #ff3838; animation: shake 0.3s ease-out; }
+
+        @keyframes pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    </style>
+</head>
+<body>
+
+    <div class="top-panel">
+        <label for="bgUploader" class="action-btn">🖼️ Загрузить фон</label>
+        <input type="file" id="bgUploader" accept="image/*" style="display: none;">
+        <button id="exportGenially" class="action-btn export-btn">📋 Код для Genially</button>
+    </div>
+
+    <div class="level-nav" id="level-nav">
+        </div>
+
+    <div class="game-container">
+        <div id="level-indicator" class="level-title"></div>
+        <div id="quiz-content"></div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        // --- ЛОГИКА ЗАГРУЗКИ ФОНА ---
+        document.getElementById('bgUploader').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.body.style.backgroundImage = `url(${e.target.result})`;
+                    document.body.style.backgroundSize = 'cover';
+                    document.body.style.backgroundPosition = 'center';
+                    document.body.style.backgroundAttachment = 'fixed';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- ЛОГИКА ГЕНЕРАЦИИ IFRAME ДЛЯ GENIALLY ---
+        document.getElementById('exportGenially').addEventListener('click', function() {
+            // Берем весь текущий HTML код страницы
+            const htmlContent = document.documentElement.outerHTML;
+            // Экранируем символы, чтобы код не сломался внутри атрибута srcdoc
+            const escapedHtml = htmlContent.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            // Формируем готовый тег iframe
+            const iframeCode = `<iframe srcdoc="${escapedHtml}" width="100%" height="700px" style="border:none; border-radius:20px;" allowfullscreen></iframe>`;
+            
+            // Копируем в буфер обмена
+            navigator.clipboard.writeText(iframeCode).then(() => {
+                alert('✨ Готово! Код iframe скопирован.\n\nЗайди в Genially -> Insert -> Other -> HTML / iframe и нажми Вставить (Ctrl+V).');
+            }).catch(err => {
+                // Запасной вариант, если браузер блокирует автоматическое копирование
+                prompt('Твой браузер заблокировал копирование. Скопируй этот код вручную:', iframeCode);
+            });
+        });
+
+        const gameData = [
+            // УРОВЕНЬ 1: Базовые глаголы
+            { level: 1, title: "Level 1: Choose the correct action", type: "choice", questions: [
+                { q: "I want ___ at 9 o'clock.", options: ["to wake up", "waking up"], correct: 0, trans: "Я хочу проснуться в 9 часов." },
+                { q: "She enjoys ___ with her friends.", options: ["to go out", "going out"], correct: 1, trans: "Ей нравится выходить гулять с друзьями." },
+                { q: "We plan ___ home early.", options: ["to come back", "coming back"], correct: 0, trans: "Мы планируем вернуться домой рано." },
+                { q: "He dislikes ___ in the morning.", options: ["to hurry up", "hurrying up"], correct: 1, trans: "Он не любит торопиться по утрам." },
+                { q: "They decide ___ the red bus.", options: ["to get on", "getting on"], correct: 0, trans: "Они решают сесть в красный автобус." }
+            ]},
+            // УРОВЕНЬ 2: После прилагательных и для цели (чтобы)
+            { level: 2, title: "Level 2: Adjectives & Purpose", type: "choice", questions: [
+                { q: "It is easy ___ the car.", options: ["to get in", "getting in"], correct: 0, trans: "Садиться в машину легко." },
+                { q: "I sit down ___ a good book.", options: ["to read", "reading"], correct: 0, trans: "Я сажусь, чтобы почитать хорошую книгу." },
+                { q: "I run ___ the bus.", options: ["to get on", "getting on"], correct: 0, trans: "Я бегу, чтобы сесть в автобус." },
+                { q: "It is fun ___ in the park.", options: ["to go out", "going out"], correct: 0, trans: "Выходить гулять в парк — это весело." },
+                { q: "He stands up ___ the game.", options: ["to see", "seeing"], correct: 0, trans: "Он встает, чтобы увидеть игру." }
+            ]},
+            // УРОВЕНЬ 3: После предлогов + keep
+            { level: 3, title: "Level 3: Prepositions", type: "choice", questions: [
+                { q: "She is good at ___ on a surfboard.", options: ["to stand up", "standing up"], correct: 1, trans: "У нее хорошо получается вставать на доску." },
+                { q: "Are you tired of ___?", options: ["to hurry up", "hurrying up"], correct: 1, trans: "Ты устал торопиться?" },
+                { q: "Keep ___ every day!", options: ["to go out", "going out"], correct: 1, trans: "Продолжай выходить гулять каждый день!" },
+                { q: "He dreams of ___ home.", options: ["to come back", "coming back"], correct: 1, trans: "Он мечтает вернуться домой." },
+                { q: "She is afraid of ___ the train.", options: ["to get off", "getting off"], correct: 1, trans: "Она боится выходить из поезда." }
+            ]},
+            // УРОВЕНЬ 4: Герундий как подлежащее
+            { level: 4, title: "Level 4: The Subject", type: "choice", questions: [
+                { q: "___ from bed is hard today.", options: ["To get up", "Getting up"], correct: 1, trans: "Вставать с кровати сегодня тяжело." },
+                { q: "___ home is great.", options: ["To come back", "Coming back"], correct: 1, trans: "Возвращаться домой — это здорово." },
+                { q: "___ from the car is easy.", options: ["To get out", "Getting out"], correct: 1, trans: "Выходить из машины легко." },
+                { q: "___ early is good for you.", options: ["To wake up", "Waking up"], correct: 1, trans: "Просыпаться рано полезно для тебя." },
+                { q: "___ all day is bad.", options: ["To sit down", "Sitting down"], correct: 1, trans: "Сидеть весь день — это плохо." }
+            ]},
+            // УРОВЕНЬ 5: Сборка предложений (Перевод)
+            { level: 5, title: "Level 5: Build the sentence", type: "build", questions: [
+                { trans: "Я хочу проснуться рано.", correctSentence: "I want to wake up early", words: ["I", "to", "early", "want", "wake", "up"] },
+                { trans: "Возвращаться домой — это здорово.", correctSentence: "Coming back home is great", words: ["is", "great", "back", "Coming", "home"] },
+                { trans: "Она планирует сесть за стол.", correctSentence: "She plans to sit down at the table", words: ["plans", "the", "sit", "table", "She", "to", "down", "at"] },
+                { trans: "Ей нравится выходить из машины.", correctSentence: "She enjoys getting out of the car", words: ["enjoys", "getting", "out", "She", "the", "of", "car"] },
+                { trans: "Мы решаем выйти погулять.", correctSentence: "We decide to go out", words: ["to", "We", "out", "decide", "go"] }
+            ]},
+            // НОВЫЙ УРОВЕНЬ 6: Флеш-карточки (Устный перевод)
+            { level: 6, title: "Final Boss: Speak & Check 🎙️", type: "flashcard", questions: [
+                { trans: "Я надеюсь вернуться домой рано.", correctSentence: "I hope to come back home early." },
+                { trans: "Ей нравится просыпаться поздно.", correctSentence: "She enjoys waking up late." },
+                { trans: "Вставать с кровати тяжело.", correctSentence: "Getting up from bed is hard." },
+                { trans: "Он планирует выйти погулять.", correctSentence: "He plans to go out." },
+                { trans: "Продолжай садиться в автобус!", correctSentence: "Keep getting on the bus!" },
+                { trans: "Мы хотим сесть на стул.", correctSentence: "We want to sit down on the chair." },
+                { trans: "Они решают выйти из машины.", correctSentence: "They decide to get out of the car." }
+            ]}
+        ];
+
+        let currentLevelIndex = 0;
+        let currentQuestionIndex = 0;
+        let builtSentence = [];
+        let availableWords = [];
+
+        function initNav() {
+            const navContainer = document.getElementById('level-nav');
+            navContainer.innerHTML = gameData.map((level, index) => 
+                `<button class="level-nav-btn ${index === currentLevelIndex ? 'active' : ''}" onclick="selectLevel(${index})">Level ${level.level}</button>`
+            ).join('');
+        }
+
+        function selectLevel(index) {
+            currentLevelIndex = index;
+            currentQuestionIndex = 0;
+            document.getElementById('feedback').innerText = "";
+            document.getElementById('feedback').className = "";
+            initNav(); 
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const contentDiv = document.getElementById('quiz-content');
+            
+            if (currentQuestionIndex >= gameData[currentLevelIndex].questions.length) {
+                document.getElementById('level-indicator').innerText = "LEVEL CLEARED! 🏆";
+                contentDiv.innerHTML = "<h2 style='color: #32ff7e;'>Уровень пройден! Жми на следующий уровень в меню! 🚀</h2>";
+                document.getElementById('feedback').innerText = "";
+                return;
+            }
+
+            const currentLevel = gameData[currentLevelIndex];
+            const currentQ = currentLevel.questions[currentQuestionIndex];
+            
+            document.getElementById('level-indicator').innerText = currentLevel.title;
+
+            if (currentLevel.type === "choice") {
+                contentDiv.innerHTML = `
+                    <div class="question-text">${currentQ.q}</div>
+                    <div class="translation">${currentQ.trans}</div>
+                    <div>
+                        <button class="btn" onclick="checkChoice(0)">${currentQ.options[0]}</button>
+                        <button class="btn" onclick="checkChoice(1)">${currentQ.options[1]}</button>
+                    </div>
+                `;
+            } else if (currentLevel.type === "build") {
+                builtSentence = [];
+                availableWords = [...currentQ.words].sort(() => Math.random() - 0.5);
+                renderBuildArea(currentQ);
+            } else if (currentLevel.type === "flashcard") {
+                contentDiv.innerHTML = `
+                    <div class="translation" style="font-size: 24px; color: #fff;">Скажи вслух по-английски:</div>
+                    <div class="question-text" style="color: #fed330;">"${currentQ.trans}"</div>
+                    
+                    <div id="hidden-answer" class="hidden-answer-box" onclick="revealAnswer()">
+                        <div id="hidden-text" class="blur-text">${currentQ.correctSentence}</div>
+                        <div id="reveal-hint" class="reveal-hint">Кликни сюда, чтобы проверить себя 👀</div>
+                    </div>
+                    
+                    <div id="flashcard-controls" style="display: none; margin-top: 15px;">
+                        <button class="btn" style="background-color: #32ff7e; color: #111; box-shadow: 0 6px 0 #20bf6b;" onclick="nextFlashcard()">Дальше ➡️</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Логика для 6 уровня
+        function revealAnswer() {
+            const hiddenText = document.getElementById('hidden-text');
+            const revealHint = document.getElementById('reveal-hint');
+            const controls = document.getElementById('flashcard-controls');
+            
+            if (hiddenText) {
+                hiddenText.classList.remove('blur-text');
+                revealHint.style.display = 'none';
+                controls.style.display = 'inline-block';
+            }
+        }
+
+        function nextFlashcard() {
+            showFeedback(true);
+        }
+
+        function checkChoice(selectedIndex) {
+            const currentLevel = gameData[currentLevelIndex];
+            const currentQ = currentLevel.questions[currentQuestionIndex];
+            
+            if (selectedIndex === currentQ.correct) {
+                showFeedback(true);
+            } else {
+                showFeedback(false);
+            }
+        }
+
+        function renderBuildArea(currentQ) {
+            const contentDiv = document.getElementById('quiz-content');
+            
+            let html = `
+                <div class="question-text">Собери предложение:</div>
+                <div class="translation">"${currentQ.trans}"</div>
+                <div class="build-area" id="build-box">
+                    ${builtSentence.map((word, index) => `<button class="word-btn" onclick="removeWord(${index})">${word}</button>`).join('')}
+                </div>
+                <div class="build-area" id="bank-box" style="background: transparent; box-shadow: none;">
+                    ${availableWords.map((word, index) => `<button class="word-btn ${builtSentence.includes(word) ? 'hidden' : ''}" onclick="addWord('${word}')">${word}</button>`).join('')}
+                </div>
+                <button class="btn" style="background-color: #f368e0; box-shadow: 0 6px 0 #b33939;" onclick="checkBuild()">Check Answer</button>
+            `;
+            contentDiv.innerHTML = html;
+        }
+
+        function addWord(word) {
+            builtSentence.push(word);
+            renderBuildArea(gameData[currentLevelIndex].questions[currentQuestionIndex]);
+        }
+
+        function removeWord(index) {
+            builtSentence.splice(index, 1);
+            renderBuildArea(gameData[currentLevelIndex].questions[currentQuestionIndex]);
+        }
+
+        function checkBuild() {
+            const currentQ = gameData[currentLevelIndex].questions[currentQuestionIndex];
+            const userSentence = builtSentence.join(" ");
+            
+            if (userSentence === currentQ.correctSentence) {
+                showFeedback(true);
+            } else {
+                showFeedback(false);
+            }
+        }
+
+        function showFeedback(isCorrect) {
+            const feedbackEl = document.getElementById('feedback');
+            
+            if (isCorrect) {
+                feedbackEl.innerText = "Awesome! +10 XP 🌟";
+                feedbackEl.className = "correct";
+                
+                setTimeout(() => {
+                    feedbackEl.innerText = "";
+                    currentQuestionIndex++;
+                    loadQuestion();
+                }, 1500);
+            } else {
+                feedbackEl.innerText = "Try again! Ой, ошибка 🙈";
+                feedbackEl.className = "wrong";
+                setTimeout(() => { feedbackEl.innerText = ""; }, 2000);
+            }
+        }
+
+        initNav();
+        loadQuestion();
+    </script>
+</body>
+</html>
